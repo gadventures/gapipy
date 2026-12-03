@@ -20,6 +20,9 @@ Unreleased (YYYY-MM-DD)
 * ``terms`` on ``FlexTier``, ``CancellationTerm`` and ``FlexCancellationTerm``,
   and ``windows`` on ``ServiceCancellationTerm``, are parsed into models with
   ``Decimal`` percentages and amounts and ``date``/``datetime`` bounds.
+  ``ServiceCancellationTerm.terms`` resolves to a stub of the
+  ``CancellationTerm`` or ``FlexCancellationTerm`` the amounts were derived
+  from.
 
 .. warning:: BREAKING!
 

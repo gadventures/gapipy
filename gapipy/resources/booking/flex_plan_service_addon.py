@@ -9,7 +9,6 @@ class FlexPlanServiceAddon(Resource):
     _as_is_fields = [
         "id",
         "href",
-        "type",
         "order_url",
         "products",
         "support_url",

@@ -26,7 +26,10 @@ from gapipy.resources import (
     FlexTier,
     ServiceCancellationTerm,
 )
-from gapipy.resources.booking.service_cancellation_term import ServiceCancellationTermWindow
+from gapipy.resources.booking.service_cancellation_term import (
+    ServiceCancellationTermTerms,
+    ServiceCancellationTermWindow,
+)
 
 
 # Payloads below mirror records served by https://rest.gadventures.com
@@ -141,7 +144,6 @@ CANCELLATION_TERM_DATA = {
 FLEX_PLAN_SERVICE_ADDON_DATA = {
     'id': 'order-abc-123',
     'href': 'https://rest.gadventures.com/flex_plan_service_addons/order-abc-123',
-    'type': 'flex_plan_service_addons',
     'booking': {'id': '2261203'},
     'customer': {'id': '42'},
     'flex_plan_service': {'id': 'f987'},
@@ -181,7 +183,7 @@ FLEX_PLAN_SERVICE_DATA = {
     'date_created': '2026-12-01T21:08:52Z',
     'booking': {'id': '2261203'},
     'product': {'id': '188140', 'href': 'https://rest.gadventures.com/flex_plans/188140'},
-    'cancellation_terms': {'id': 'f987', 'href': 'https://rest.gadventures.com/service_cancellation_terms/f987'},
+    'cancellation_terms': {'id': 'd123', 'href': 'https://rest.gadventures.com/service_cancellation_terms/d123'},
     'flex_plan_addons': [
         {'id': 'order-abc-123', 'href': 'https://rest.gadventures.com/flex_plan_service_addons/order-abc-123'},
         {'id': 'order-def-456', 'href': 'https://rest.gadventures.com/flex_plan_service_addons/order-def-456'},
@@ -194,7 +196,10 @@ SERVICE_CANCELLATION_TERM_DATA = {
     'href': 'https://rest.gadventures.com/service_cancellation_terms/d123',
     'date_created': '2026-12-01T21:08:52Z',
     'departure_service': {'id': 'd123', 'href': 'https://rest.gadventures.com/departure_services/d123'},
-    'terms': {'lifetime_deposit_retention': 'text'},
+    'terms': {
+        'type': 'flex_cancellation_terms',
+        'terms': {'id': '188140', 'href': 'https://rest.gadventures.com/flex_cancellation_terms/188140', 'name': 'Flexier'},
+    },
     'total_gross_amount': '1500.00',
     'lifetime_deposit_amount': '250.00',
     'refundable_amount': '1250.00',
@@ -331,7 +336,6 @@ class FlexPlanServiceAddonTestCase(TestCase):
 
     def test_fields(self):
         self.assertEqual(self.addon.id, 'order-abc-123')
-        self.assertEqual(self.addon.type, 'flex_plan_service_addons')
         self.assertEqual(self.addon.order_url, 'https://app.tripadd.com/orders/zA_EfS23')
         self.assertEqual(self.addon.support_url, 'https://app.tripadd.com/orders/GADVVS08Y/support')
         self.assertEqual(self.addon.terms_url, 'https://app.tripadd.com/orders/GADVVS08Y/terms')
@@ -370,7 +374,7 @@ class FlexPlanServiceTestCase(TestCase):
 
     def test_cancellation_terms(self):
         self.assertIsInstance(self.service.cancellation_terms, ServiceCancellationTerm)
-        self.assertEqual(self.service.cancellation_terms.id, 'f987')
+        self.assertEqual(self.service.cancellation_terms.id, 'd123')
 
     def test_customers_are_customer_stubs(self):
         customer = self.service.customers[0]
@@ -420,6 +424,31 @@ class ServiceCancellationTermTestCase(TestCase):
     def test_departure_service_reference(self):
         self.assertIsInstance(self.term.departure_service, DepartureService)
         self.assertEqual(self.term.departure_service.id, 'd123')
+
+    def test_terms_resolve_to_the_resource_named_by_type(self):
+        terms = self.term.terms
+        self.assertIsInstance(terms, ServiceCancellationTermTerms)
+        self.assertEqual(terms.type, 'flex_cancellation_terms')
+        self.assertIsInstance(terms.terms, FlexCancellationTerm)
+        self.assertTrue(terms.terms.is_stub)
+        self.assertEqual(terms.terms.id, '188140')
+        self.assertEqual(terms.terms.name, 'Flexier')
+
+    def test_terms_of_cancellation_terms_type(self):
+        data = dict(SERVICE_CANCELLATION_TERM_DATA, terms={
+            'type': 'cancellation_terms',
+            'terms': {'id': '1242874', 'href': 'https://rest.gadventures.com/cancellation_terms/1242874'},
+        })
+        term = ServiceCancellationTerm(data, client=Client())
+        self.assertIsInstance(term.terms.terms, CancellationTerm)
+        self.assertEqual(term.terms.terms.id, '1242874')
+
+    def test_terms_of_unknown_type_stay_a_dict(self):
+        raw = {'type': 'not_a_resource', 'terms': {'id': '1'}}
+        term = ServiceCancellationTerm(dict(SERVICE_CANCELLATION_TERM_DATA, terms=raw), client=Client())
+        self.assertEqual(term.terms.type, 'not_a_resource')
+        self.assertEqual(term.terms.terms, {'id': '1'})
+        self.assertEqual(term.terms.to_dict(), raw)
 
     def test_windows(self):
         window = self.term.windows[0]
