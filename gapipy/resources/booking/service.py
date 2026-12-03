@@ -16,15 +16,15 @@ from gapipy.models import (
 from gapipy.models.base import BaseModel
 from gapipy.resources.base import Resource
 from gapipy.resources.tour import (
-    Departure,
-    DepartureComponent,
     Accommodation,
     Activity,
+    Departure,
+    DepartureComponent,
     Merchandise,
     RegionalConnector,
     RoomUpgrade,
-    Transport,
     SingleSupplement,
+    Transport,
 )
 from gapipy.utils import get_resource_class_from_resource_name
 
@@ -112,14 +112,14 @@ class ServiceProduct(Service):
     def _get_product(self):
         # Return the appropriate product based on the parent service.
         mapping = {
-            'departure_services': Departure,
             'accommodation_services': Accommodation,
-            'transport_services': Transport,
             'activity_services': Activity,
+            'departure_services': Departure,
             'merchandise_services': Merchandise,
-            'single_supplement_services': SingleSupplement,
             'regional_connector_services': RegionalConnector,
             'room_upgrade_services': RoomUpgrade,
+            'single_supplement_services': SingleSupplement,
+            'transport_services': Transport,
         }
         return mapping[self._resource_name]
 
@@ -205,12 +205,12 @@ class DepartureService(ServiceProduct):
     def _model_collection_fields(self):
         return super(DepartureService, self)._model_collection_fields + [
             ('arrival_flight_details', ArrivalFlightDetail),
+            ('arriving_flights', DepartureServiceFlight),
+            ('departing_flights', DepartureServiceFlight),
             ('departure_flight_details', DepartureFlightDetail),
             ('incomplete_requirements', IncompleteRequirement),
             ('international_ticket_numbers', InternationalTicketNumber),
             ('rooms', DepartureServiceRoom),
-            ('arriving_flights', DepartureServiceFlight),
-            ('departing_flights', DepartureServiceFlight),
             ('traveller_heights', TravellerHeight),
         ]
 
@@ -374,3 +374,4 @@ class FlightService(Service):
         return super(FlightService, self)._model_collection_fields + [
             ('associated_services', AssociatedService),
         ]
+

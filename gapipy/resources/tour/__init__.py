@@ -1,7 +1,6 @@
 # flake8: NOQA
 from .accommodation import Accommodation
 from .activity import Activity
-from .merchandise import Merchandise
 from .departure import Departure
 from .departure_component import DepartureComponent
 from .image import Image
@@ -13,6 +12,7 @@ from .itinerary import (
     OptionalActivity,
 )
 from .local_payment import LocalPayment
+from .merchandise import Merchandise
 from .promotion import Promotion
 from .regional_connector import RegionalConnector
 from .room_upgrade import RoomUpgrade
