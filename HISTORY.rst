@@ -3,6 +3,29 @@
 History
 =======
 
+Unreleased (YYYY-MM-DD)
+-----------------------
+
+.. warning:: BREAKING!
+
+* Make each entry in ``associated_services`` (on every service resource that
+  exposes it) a stub of the service resource named in its ``href``, instead of
+  an ``AssociatedService`` model holding only ``id`` and ``href``. Accessing a
+  field absent from the inline payload (e.g. ``name``) fetches the full
+  service, and a failed fetch raises ``requests.HTTPError``. Entries without
+  an ``href``, or whose ``href`` names a resource unknown to gapipy, remain
+  ``AssociatedService`` models.
+
+.. code-block:: python
+
+   # before
+   >>> api.flight_services.get(123456).associated_services[0]
+   <gapipy.models.associated_service.AssociatedService object at 0x104dd63c0>
+
+   # now
+   >>> api.flight_services.get(123456).associated_services[0]
+   <DepartureService: 123457 (stub)>
+
 2.44.0 (2026-10-26)
 -------------------
 

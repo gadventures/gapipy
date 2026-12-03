@@ -6,7 +6,10 @@ from unittest import TestCase
 
 import datetime
 
+from gapipy.client import Client
+from gapipy.models import AssociatedService
 from gapipy.models.valid_during_range import ValidDuringRange
+from gapipy.resources import DepartureService
 
 
 def build_vrange(start, end):
@@ -236,3 +239,37 @@ class ValidDuringRangeTestCase(TestCase):
 
         # ... or both (where start >= end)
         self.assertTrue(build_vrange(today + a_week, today + a_week).is_valid_sometime())
+
+
+class AssociatedServiceTestCase(TestCase):
+    """
+    AssociatedService resolves to the Resource class named by the second-to-
+    last href path segment, and falls back to a plain model otherwise.
+    """
+
+    def test_resolves_resource_from_href(self):
+        associated = AssociatedService({
+            'id': 'd123',
+            'href': 'https://rest.gadventures.com/departure_services/d123',
+        }, client=Client())
+        self.assertIsInstance(associated, DepartureService)
+        self.assertTrue(associated.is_stub)
+        self.assertEqual(associated.id, 'd123')
+
+    def test_without_href_stays_a_model(self):
+        associated = AssociatedService({'id': 'd123'}, client=Client())
+        self.assertIs(type(associated), AssociatedService)
+        self.assertEqual(associated.id, 'd123')
+
+    def test_unparseable_href_stays_a_model(self):
+        associated = AssociatedService({'id': 'd123', 'href': 'd123'}, client=Client())
+        self.assertIs(type(associated), AssociatedService)
+
+    def test_unknown_resource_in_href_stays_a_model(self):
+        for href in (
+            'https://rest.gadventures.com/not_a_resource/d123',
+            'https://rest.gadventures.com/d123',
+        ):
+            associated = AssociatedService({'id': 'd123', 'href': href}, client=Client())
+            self.assertIs(type(associated), AssociatedService)
+            self.assertEqual(associated.href, href)
