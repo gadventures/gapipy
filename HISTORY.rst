@@ -6,6 +6,21 @@ History
 Unreleased (YYYY-MM-DD)
 -----------------------
 
+* Add the Flex resources, moved from ``gapipy-private``:
+
+  * ``FlexTier`` for the ``flex_tiers`` endpoint.
+  * ``FlexPlan`` for the ``flex_plans`` endpoint. Flex plans appear in
+    ``Departure.addons`` and ``rooms`` are parsed as ``Room`` models.
+  * ``CancellationTerm`` and ``FlexCancellationTerm`` for the
+    ``cancellation_terms`` and ``flex_cancellation_terms`` endpoints.
+  * ``FlexPlanService`` for the ``flex_plan_services`` endpoint, with
+    ``ServiceCancellationTerm`` for ``service_cancellation_terms`` and
+    ``FlexPlanServiceAddon`` for ``flex_plan_service_addons``.
+
+* ``terms`` on ``FlexTier``, ``CancellationTerm`` and ``FlexCancellationTerm``,
+  and ``windows`` on ``ServiceCancellationTerm``, are parsed into models with
+  ``Decimal`` percentages and amounts and ``date``/``datetime`` bounds.
+
 .. warning:: BREAKING!
 
 * Make each entry in ``associated_services`` (on every service resource that

@@ -20,6 +20,7 @@ from gapipy.resources.tour import (
     Activity,
     Departure,
     DepartureComponent,
+    FlexPlan,
     Merchandise,
     RegionalConnector,
     RoomUpgrade,
@@ -29,6 +30,8 @@ from gapipy.resources.tour import (
 from gapipy.utils import get_resource_class_from_resource_name
 
 from .declined_reason import DeclinedReason
+from .flex_plan_service_addon import FlexPlanServiceAddon
+from .service_cancellation_term import ServiceCancellationTerm
 
 
 class TypeBasedServiceMeta(type):
@@ -114,6 +117,7 @@ class ServiceProduct(Service):
             'accommodation_services': Accommodation,
             'activity_services': Activity,
             'departure_services': Departure,
+            'flex_plan_services': FlexPlan,
             'merchandise_services': Merchandise,
             'regional_connector_services': RegionalConnector,
             'room_upgrade_services': RoomUpgrade,
@@ -374,3 +378,23 @@ class FlightService(Service):
             ('associated_services', AssociatedService),
         ]
 
+
+class FlexPlanService(ServiceProduct):
+    """
+    A FlexPlan purchased on a booking. ``associated_services`` are the
+    services the plan covers, as stubs of their own service type.
+    """
+    _resource_name = "flex_plan_services"
+
+    @property
+    def _resource_fields(self):
+        return super(FlexPlanService, self)._resource_fields + [
+            ("cancellation_terms", ServiceCancellationTerm),
+        ]
+
+    @property
+    def _model_collection_fields(self):
+        return super(FlexPlanService, self)._model_collection_fields + [
+            ('associated_services', AssociatedService),
+            ('flex_plan_addons', FlexPlanServiceAddon),
+        ]

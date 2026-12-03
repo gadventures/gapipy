@@ -1,8 +1,12 @@
 # flake8: NOQA
 from .accommodation import Accommodation
 from .activity import Activity
+from .cancellation_term import CancellationTerm
 from .departure import Departure
 from .departure_component import DepartureComponent
+from .flex_cancellation_term import FlexCancellationTerm
+from .flex_plan import FlexPlan
+from .flex_tier import FlexTier
 from .image import Image
 from .itinerary import (
     Duration,
