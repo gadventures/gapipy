@@ -28,7 +28,6 @@ from gapipy.resources.tour import (
 )
 from gapipy.utils import get_resource_class_from_resource_name
 
-from .customer import Customer
 from .declined_reason import DeclinedReason
 
 
@@ -103,7 +102,7 @@ class Service(with_metaclass(TypeBasedServiceMeta, Resource)):
     @property
     def _model_collection_fields(self):
         return [
-            ('customers', Customer),
+            ('customers', 'Customer'),
             ('documents', DocumentInfo),
         ]
 
@@ -169,7 +168,7 @@ class DepartureServiceFlight(BaseModel):
     ]
 
     _resource_fields = [
-        ('customer', Customer),
+        ('customer', 'Customer'),
     ]
 
 
