@@ -3,6 +3,47 @@
 History
 =======
 
+Unreleased (YYYY-MM-DD)
+-----------------------
+
+* Add the Flex resources, moved from ``gapipy-private``:
+
+  * ``FlexTier`` for the ``flex_tiers`` endpoint.
+  * ``FlexPlan`` for the ``flex_plans`` endpoint. Flex plans appear in
+    ``Departure.addons`` and ``rooms`` are parsed as ``Room`` models.
+  * ``CancellationTerm`` and ``FlexCancellationTerm`` for the
+    ``cancellation_terms`` and ``flex_cancellation_terms`` endpoints.
+  * ``FlexPlanService`` for the ``flex_plan_services`` endpoint, with
+    ``ServiceCancellationTerm`` for ``service_cancellation_terms`` and
+    ``FlexPlanServiceAddon`` for ``flex_plan_service_addons``.
+
+* ``terms`` on ``FlexTier``, ``CancellationTerm`` and ``FlexCancellationTerm``,
+  and ``windows`` on ``ServiceCancellationTerm``, are parsed into models with
+  ``Decimal`` percentages and amounts and ``date``/``datetime`` bounds.
+  ``ServiceCancellationTerm.terms`` resolves to a stub of the
+  ``CancellationTerm`` or ``FlexCancellationTerm`` the amounts were derived
+  from.
+
+.. warning:: BREAKING!
+
+* Make each entry in ``associated_services`` (on every service resource that
+  exposes it) a stub of the service resource named in its ``href``, instead of
+  an ``AssociatedService`` model holding only ``id`` and ``href``. Accessing a
+  field absent from the inline payload (e.g. ``name``) fetches the full
+  service, and a failed fetch raises ``requests.HTTPError``. Entries without
+  an ``href``, or whose ``href`` names a resource unknown to gapipy, remain
+  ``AssociatedService`` models.
+
+.. code-block:: python
+
+   # before
+   >>> api.flight_services.get(123456).associated_services[0]
+   <gapipy.models.associated_service.AssociatedService object at 0x104dd63c0>
+
+   # now
+   >>> api.flight_services.get(123456).associated_services[0]
+   <DepartureService: 123457 (stub)>
+
 2.44.0 (2026-10-26)
 -------------------
 

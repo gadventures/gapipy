@@ -10,6 +10,13 @@ from .departure_flight_detail import DepartureFlightDetail
 from .departure_service_room import DepartureServiceRoom
 from .document_info import DocumentInfo
 from .dossier_feature import DossierFeatureParent, DossierFeatureChild
+from .flex import (
+    CancellationTermTerm,
+    CancellationTermWindow,
+    EffectiveDays,
+    FlexTierTerm,
+    FlexTierTermWindow,
+)
 from .incomplete_requirement import IncompleteRequirement
 from .international_ticket_number import InternationalTicketNumber
 from .price_band import DeparturePrice, DeparturePriceBand, PriceBand, SeasonalPriceBand, PP2aPrice
