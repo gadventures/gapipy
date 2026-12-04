@@ -3,10 +3,10 @@
 History
 =======
 
-Unreleased (YYYY-MM-DD)
------------------------
+2.45.0 (2026-12-04)
+-------------------
 
-* Add the Flex resources, moved from ``gapipy-private``:
+* Add the Flex resources:
 
   * ``FlexTier`` for the ``flex_tiers`` endpoint.
   * ``FlexPlan`` for the ``flex_plans`` endpoint. Flex plans appear in
@@ -16,6 +16,8 @@ Unreleased (YYYY-MM-DD)
   * ``FlexPlanService`` for the ``flex_plan_services`` endpoint, with
     ``ServiceCancellationTerm`` for ``service_cancellation_terms`` and
     ``FlexPlanServiceAddon`` for ``flex_plan_service_addons``.
+
+  * See `Flex Resource Documentation`_ for more details.
 
 * ``terms`` on ``FlexTier``, ``CancellationTerm`` and ``FlexCancellationTerm``,
   and ``windows`` on ``ServiceCancellationTerm``, are parsed into models with
@@ -34,15 +36,21 @@ Unreleased (YYYY-MM-DD)
   an ``href``, or whose ``href`` names a resource unknown to gapipy, remain
   ``AssociatedService`` models.
 
-.. code-block:: python
+  .. code-block:: python
 
-   # before
-   >>> api.flight_services.get(123456).associated_services[0]
-   <gapipy.models.associated_service.AssociatedService object at 0x104dd63c0>
+    # before
+    >>> api.flight_services.get(123456).associated_services[0]
+    <gapipy.models.associated_service.AssociatedService object at 0x104dd63c0>
 
-   # now
-   >>> api.flight_services.get(123456).associated_services[0]
-   <DepartureService: 123457 (stub)>
+    # now
+    >>> api.flight_services.get(123456).associated_services[0]
+    <DepartureService: 123457 (stub)>
+
+  See `PR #154`_ for more details.
+
+.. _`PR #154`: https://github.com/gadventures/gapipy/pull/154
+.. _`Flex Resource Documentation`: https://developers.gadventures.com/docs/flex_resources.html
+
 
 2.44.0 (2026-10-26)
 -------------------
