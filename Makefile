@@ -64,4 +64,4 @@ dist-check: clean version
 	@twine check dist/gapipy-${VERSION}.tar.gz
 
 dist-release: clean dist-check
-	@twine upload dist/gapipy-$(VERSION).tar.gz
+	@twine upload --verbose dist/gapipy-$(VERSION).tar.gz
